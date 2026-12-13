@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Richiesta contatto</title>
+</head>
+<body>
+  <h2>Lascia i tuoi dati</h2>
+  <form id="lead-form">
+    <input type="text" id="nome" placeholder="Nome" required /><br /><br />
+    <input type="text" id="telefono" placeholder="Telefono" required /><br /><br />
+    <input type="text" id="servizio" placeholder="Servizio" required /><br /><br />
+    <button type="submit">Invia</button>
+  </form>
+  <p id="stato"></p>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://ulxtaibhkdaotqtorjc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_uQpwMTVjS2axu1Howfci7g_tFkib6i-";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const form = document.getElementById("lead-form");
+    const stato = document.getElementById("stato");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      stato.textContent = "Invio in corso...";
+
+      const { error } = await supabase.from("clienti_lead").insert({
+        nome: document.getElementById("nome").value,
+        telefono: document.getElementById("telefono").value,
+        servizio: document.getElementById("servizio").value,
+      });
+
+      stato.textContent = error ? "Errore: " + error.message : "Salvato su Supabase!";
+      if (!error) form.reset();
+    });
+  </script>
+</body>
+</html>
