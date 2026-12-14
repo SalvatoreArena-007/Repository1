@@ -2,40 +2,225 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <title>Richiesta contatto</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prenota la tua consulenza</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #d4af37;
+      --accent-hover: #e2c04d;
+      --border: #2a2f3a;
+      --error: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1d222d, var(--bg));
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #d6dce6;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #11141a;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #111317;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    #stato {
+      margin: 14px 0 0;
+      min-height: 20px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .stato-errore {
+      color: var(--error);
+    }
+
+    .stato-ok {
+      color: var(--success);
+    }
+
+    .stato-info {
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
-  <h2>Lascia i tuoi dati</h2>
-  <form id="lead-form">
-    <input type="text" id="nome" placeholder="Nome" required /><br /><br />
-    <input type="text" id="telefono" placeholder="Telefono" required /><br /><br />
-    <input type="text" id="servizio" placeholder="Servizio" required /><br /><br />
-    <button type="submit">Invia</button>
-  </form>
-  <p id="stato"></p>
+  <main class="card">
+    <span class="badge">Richiesta rapida</span>
+    <h2>Lascia i tuoi dati</h2>
+    <p class="subtitle">Compila i campi qui sotto: ti ricontattiamo al più presto.</p>
+
+    <form id="lead-form" novalidate>
+      <div class="field">
+        <label for="nome">Nome e cognome</label>
+        <input type="text" id="nome" name="nome" placeholder="Es. Marco Rossi" required />
+      </div>
+
+      <div class="field">
+        <label for="telefono">Telefono</label>
+        <input type="tel" id="telefono" name="telefono" placeholder="Es. 3331234567" required />
+      </div>
+
+      <div class="field">
+        <label for="servizio">Servizio richiesto</label>
+        <input type="text" id="servizio" name="servizio" placeholder="Es. Taglio + barba / Consulenza" required />
+      </div>
+
+      <button type="submit" id="invia-btn">Invia richiesta</button>
+    </form>
+
+    <p id="stato" class="stato-info" role="status" aria-live="polite"></p>
+  </main>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    const SUPABASE_URL = "https://ulxtazbbkdaotqiiorjc.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_uQpwMTVjS2axu1Howfci7g_tFkib6i-";
-    
+    const SUPABASE_URL = "https://ulxtazbkbdtqtlorsj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_u0pM1Vj52axuIIHwRc17g_efk1b61-_";
+
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     const form = document.getElementById("lead-form");
+    const btn = document.getElementById("invia-btn");
     const stato = document.getElementById("stato");
+
+    function setStato(testo, tipo = "info") {
+      stato.textContent = testo;
+      stato.className = `stato-${tipo}`;
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      stato.textContent = "Invio in corso...";
 
-      const { error } = await supabase.from("clienti_lead").insert({
-        nome: document.getElementById("nome").value,
-        telefono: document.getElementById("telefono").value,
-        servizio: document.getElementById("servizio").value,
-      });
+      const nome = document.getElementById("nome").value.trim();
+      const telefonoPulito = document.getElementById("telefono").value.replace(/[^\d+]/g, "").trim();
+      const cifreTelefono = telefonoPulito.replace(/\D/g, "");
+      const servizio = document.getElementById("servizio").value.trim();
 
-      stato.textContent = error ? "Errore: " + error.message : "Salvato su Supabase!";
-      if (!error) form.reset();
+      if (nome.length < 2) {
+        setStato("Inserisci un nome valido (almeno 2 caratteri).", "errore");
+        return;
+      }
+
+      if (cifreTelefono.length < 7 || cifreTelefono.length > 15) {
+        setStato("Inserisci un numero di telefono valido (tra 7 e 15 cifre).", "errore");
+        return;
+      }
+
+      if (servizio.length < 2) {
+        setStato("Indica il servizio richiesto.", "errore");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Invio in corso...";
+      setStato("Invio dei dati in corso...", "info");
+
+      const { error } = await supabase
+        .from("clienti_lead")
+        .insert([{ nome, telefono: telefonoPulito, servizio }]);
+
+      btn.disabled = false;
+      btn.textContent = "Invia richiesta";
+
+      if (error) {
+        setStato("Errore durante l'invio. Riprova tra qualche istante.", "errore");
+        return;
+      }
+
+      form.reset();
+      setStato("Richiesta inviata con successo! Ti contatteremo presto.", "ok");
     });
   </script>
 </body>
