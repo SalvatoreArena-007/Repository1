@@ -215,7 +215,7 @@
 
       const { error } = await supabase
         .from("clienti_lead")
-        .insert([{ nome, telefono: telefonoPulito, servizio }]);
+        .insert([{ nome, telefono: telefonoPulito, servizio, ora_locale: oraItalia }]);
 
       btn.disabled = false;
       btn.textContent = "Invia richiesta";
