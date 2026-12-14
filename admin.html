@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Area Riservata - Richieste Clienti</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #111318; color: #f3f4f6; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    h1 { font-size: 1.4rem; color: #facc15; }
+    button { background: #262b36; color: #fff; border: 1px solid #374151; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button:hover { background: #374151; }
+    .card { background: #1a1e26; border: 1px solid #2d3340; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .nome { font-size: 1.1rem; font-weight: 700; color: #fff; }
+    .ora { font-size: 0.8rem; color: #9ca3af; }
+    .servizio { color: #facc15; font-weight: 600; margin-bottom: 12px; }
+    .actions { display: flex; gap: 10px; }
+    .btn-wa { flex: 1; text-align: center; background: #22c55e; color: #052e16; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: 700; }
+    .btn-tel { flex: 1; text-align: center; background: #3b82f6; color: #fff; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: 700; }
+    #stato { text-align: center; color: #9ca3af; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Richieste Clienti</h1>
+      <button id="aggiorna-btn">Aggiorna</button>
+    </header>
+    <div id="stato">Caricamento richieste...</div>
+    <div id="lista-clienti"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://ulxtazbbkdaotqiiorjc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_uQpWMTVjS2axu1Howfci7g_tFkib6i-_";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const lista = document.getElementById("lista-clienti");
+    const stato = document.getElementById("stato");
+    const btnAggiorna = document.getElementById("aggiorna-btn");
+
+    async function caricaLead() {
+      stato.style.display = "block";
+      stato.textContent = "Caricamento richieste...";
+      lista.innerHTML = "";
+
+      const { data, error } = await supabase
+        .from("clienti_lead")
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error) {
+        stato.textContent = "Errore nel caricamento: controlla i permessi SELECT su Supabase.";
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        stato.textContent = "Nessuna richiesta trovata (o permessi lettura RLS disattivati).";
+        return;
+      }
+
+      stato.style.display = "none";
+
+      data.forEach((lead) => {
+        const telSoloCifre = (lead.telefono || "").replace(/\D/g, "");
+        const telWhatsApp = telSoloCifre.startsWith("39") ? telSoloCifre : "39" + telSoloCifre;
+        const msg = encodeURIComponent(`Ciao ${lead.nome}, ti contatto in merito alla tua richiesta per: ${lead.servizio}`);
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="nome">${lead.nome}</span>
+            <span class="ora">${lead.ora_locale || ""}</span>
+          </div>
+          <div class="servizio">${lead.servizio}</div>
+          <div class="actions">
+            <a class="btn-wa" href="https://wa.me/${telWhatsApp}?text=${msg}" target="_blank">WhatsApp</a>
+            <a class="btn-tel" href="tel:${telSoloCifre}">Chiama</a>
+          </div>
+        `;
+        lista.appendChild(card);
+      });
+    }
+
+    btnAggiorna.addEventListener("click", caricaLead);
+    caricaLead();
+  </script>
+</body>
+</html>
