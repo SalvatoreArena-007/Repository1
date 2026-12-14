@@ -8,10 +8,18 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #111318; color: #f3f4f6; padding: 20px; }
     .container { max-width: 600px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; }
     h1 { font-size: 1.4rem; color: #facc15; }
+    .header-actions { display: flex; gap: 8px; }
     button { background: #262b36; color: #fff; border: 1px solid #374151; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
     button:hover { background: #374151; }
+    .login-box { background: #1a1e26; border: 1px solid #2d3340; border-radius: 12px; padding: 20px; margin-top: 24px; }
+    .login-box h2 { font-size: 1.15rem; margin-bottom: 14px; color: #facc15; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: #d1d5db; margin-bottom: 6px; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #111318; color: #fff; }
+    .btn-primary { width: 100%; background: #facc15; color: #111318; border: none; padding: 11px; border-radius: 8px; font-weight: 700; margin-top: 6px; }
+    .btn-primary:hover { background: #eab308; }
     .card { background: #1a1e26; border: 1px solid #2d3340; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .nome { font-size: 1.1rem; font-weight: 700; color: #fff; }
@@ -20,16 +28,34 @@
     .actions { display: flex; gap: 10px; }
     .btn-wa { flex: 1; text-align: center; background: #22c55e; color: #052e16; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: 700; }
     .btn-tel { flex: 1; text-align: center; background: #3b82f6; color: #fff; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: 700; }
-    #stato { text-align: center; color: #9ca3af; margin-top: 30px; }
+    #stato { text-align: center; color: #9ca3af; margin-top: 20px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Richieste Clienti</h1>
-      <button id="aggiorna-btn">Aggiorna</button>
+      <div id="header-actions" class="header-actions hidden">
+        <button id="aggiorna-btn">Aggiorna</button>
+        <button id="logout-btn">Esci</button>
+      </div>
     </header>
-    <div id="stato">Caricamento richieste...</div>
+
+    <form id="login-form" class="login-box">
+      <h2>Accesso Riservato</h2>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" required placeholder="admin@esempio.it" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" required placeholder="••••••••" />
+      </div>
+      <button id="login-btn" class="btn-primary" type="submit">Accedi</button>
+    </form>
+
+    <div id="stato"></div>
     <div id="lista-clienti"></div>
   </div>
 
@@ -40,9 +66,13 @@
     const SUPABASE_ANON_KEY = "sb_publishable_uQpWMTVjS2axu1Howfci7g_tFkib6i-_";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const loginForm = document.getElementById("login-form");
+    const loginBtn = document.getElementById("login-btn");
+    const headerActions = document.getElementById("header-actions");
+    const btnAggiorna = document.getElementById("aggiorna-btn");
+    const btnLogout = document.getElementById("logout-btn");
     const lista = document.getElementById("lista-clienti");
     const stato = document.getElementById("stato");
-    const btnAggiorna = document.getElementById("aggiorna-btn");
 
     async function caricaLead() {
       stato.style.display = "block";
@@ -55,12 +85,12 @@
         .order("id", { ascending: false });
 
       if (error) {
-        stato.textContent = "Errore nel caricamento: controlla i permessi SELECT su Supabase.";
+        stato.textContent = "Errore nel caricamento: verifica sessione e policy SELECT su Supabase.";
         return;
       }
 
       if (!data || data.length === 0) {
-        stato.textContent = "Nessuna richiesta trovata (o permessi lettura RLS disattivati).";
+        stato.textContent = "Nessuna richiesta trovata.";
         return;
       }
 
@@ -88,8 +118,52 @@
       });
     }
 
+    async function aggiornaInterfaccia() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        loginForm.classList.add("hidden");
+        headerActions.classList.remove("hidden");
+        await caricaLead();
+      } else {
+        headerActions.classList.add("hidden");
+        loginForm.classList.remove("hidden");
+        lista.innerHTML = "";
+        stato.style.display = "none";
+      }
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginBtn.disabled = true;
+      stato.style.display = "block";
+      stato.textContent = "Accesso in corso...";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      loginBtn.disabled = false;
+
+      if (error) {
+        stato.textContent = "Credenziali non valide.";
+        return;
+      }
+
+      loginForm.reset();
+      await aggiornaInterfaccia();
+    });
+
+    btnLogout.addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      await aggiornaInterfaccia();
+    });
+
     btnAggiorna.addEventListener("click", caricaLead);
-    caricaLead();
+    supabase.auth.onAuthStateChange(() => {
+      aggiornaInterfaccia();
+    });
+
+    aggiornaInterfaccia();
   </script>
 </body>
 </html>
