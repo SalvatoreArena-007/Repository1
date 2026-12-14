@@ -167,7 +167,7 @@
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const SUPABASE_URL = "https://ulxtazbbkdaotqiiorjc.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_uQpwMTVjS2axu1Howfci7g_tFkib6i-";
+    const SUPABASE_ANON_KEY = "sb_publishable_u0pM1Vj52axuIIHwRc17g_efk1b61-";
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -178,6 +178,10 @@
     function setStato(testo, tipo = "info") {
       stato.textContent = testo;
       stato.className = `stato-${tipo}`;
+    }
+
+    function getOraItalia() {
+      return new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" });
     }
 
     form.addEventListener("submit", async (e) => {
@@ -207,6 +211,8 @@
       btn.textContent = "Invio in corso...";
       setStato("Invio dei dati in corso...", "info");
 
+      const oraItalia = getOraItalia();
+
       const { error } = await supabase
         .from("clienti_lead")
         .insert([{ nome, telefono: telefonoPulito, servizio }]);
@@ -220,7 +226,7 @@
       }
 
       form.reset();
-      setStato("Richiesta inviata con successo! Ti contatteremo presto.", "ok");
+      setStato(`Richiesta inviata alle ${oraItalia}! Ti contatteremo presto.`, "ok");
     });
   </script>
 </body>
