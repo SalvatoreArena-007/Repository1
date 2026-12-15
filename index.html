@@ -1,329 +1,1596 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prenota la tua consulenza</title>
+  <title>Prenota il tuo taglio</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --border: #334155;
-      --error: #f87171;
-      --ok: #4ade80;
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-2: #eef3fb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #2d8fd5;
+      --blue-dark: #1d6fa8;
+      --blue-pill-bg: #2b8fd6;
+      --blue-pill-text: #ffffff;
+      --yellow: #facc15;
+      --yellow-text: #1e293b;
+      --day-active-bg: #248cd6;
+      --day-active-text: #ffffff;
+      --nav-bg: #ffffff;
+      --nav-pill: #dbeafe;
+      --nav-icon: #1e3a8a;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
-    * {
-      box-sizing: border-box;
+    html[data-theme="dark"] {
+      --bg: #0b101b;
+      --surface: #131b2e;
+      --surface-2: #1b253d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #25324d;
+      --blue: #2b8fd6;
+      --blue-dark: #1d6fa8;
+      --blue-pill-bg: #2374b5;
+      --blue-pill-text: #e0f2fe;
+      --yellow: #eab308;
+      --yellow-text: #0f172a;
+      --day-active-bg: #2b8fd6;
+      --day-active-text: #ffffff;
+      --nav-bg: #0f172a;
+      --nav-pill: #1e293b;
+      --nav-icon: #93c5fd;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
+
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #090d16;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1e293b, var(--bg));
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: var(--shadow);
+      padding-bottom: 132px;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      padding: 12px 16px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .salon-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
       color: var(--text);
     }
 
-    .card {
-      width: 100%;
-      max-width: 460px;
-      background: var(--card);
+    .salon-badge {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--blue);
     }
 
-    .badge {
-      display: inline-block;
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .greeting {
+      margin: 4px 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Days strip */
+    .days-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .days-strip::-webkit-scrollbar { display: none; }
+
+    .day-item {
+      flex: 0 0 46px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 12px;
+      user-select: none;
+    }
+
+    .day-letter {
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-    }
-
-    .subtitle {
-      margin: 0 0 22px;
-      font-size: 14px;
-      line-height: 1.5;
       color: var(--muted);
+    }
+
+    .day-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .day-item.active .day-letter { color: var(--day-active-bg); }
+    .day-item.active .day-num {
+      background: var(--day-active-bg);
+      color: var(--day-active-text);
+      box-shadow: 0 4px 12px rgba(43, 143, 214, 0.35);
+    }
+
+    /* Barbers horizontal board */
+    .board-wrap {
+      flex: 1;
+      overflow-x: auto;
+      padding: 12px 12px 24px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .barber-col {
+      flex: 0 0 122px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .barber-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      text-align: center;
+      padding-bottom: 10px;
+    }
+
+    .barber-date-tag {
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+    }
+
+    .barber-name {
+      margin: 8px 6px 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .barber-avatar-wrap {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .barber-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avail-label {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      min-height: 15px;
+    }
+    .avail-few { color: #d97706; }
+    .avail-full { color: #ef4444; }
+    .avail-open { color: var(--blue); }
+
+    .queue-btn {
+      width: calc(100% - 16px);
+      margin: 0 auto;
+      padding: 7px 6px;
+      border: none;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: var(--yellow-text);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .slots-list {
+      width: 100%;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .slot-pill {
+      width: 96px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 999px;
+      background: var(--blue-pill-bg);
+      color: var(--blue-pill-text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(43, 143, 214, 0.22);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .slot-pill:hover {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Bottom service bar + nav */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .service-pill-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 0 16px 8px;
+      pointer-events: auto;
+    }
+
+    .service-pill {
+      background: linear-gradient(180deg, #38a3eb, #1e7ec4);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(30, 126, 196, 0.4);
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      padding: 8px 18px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 16px;
+    }
+
+    .nav-btn.active {
+      background: var(--nav-pill);
+      color: var(--nav-icon);
+    }
+
+    /* Modal & Sheet */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.62);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .overlay.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .sheet h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .sheet p.sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .choice-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cancel-link {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .field {
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
-    label {
+    .field label {
       display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #e2e8f0;
-    }
-
-    input,
-    select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input:focus,
-    select:focus {
-      border-color: var(--accent);
-    }
-
-    button {
-      width: 100%;
-      margin-top: 8px;
-      padding: 13px 16px;
-      border: none;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #082f49;
-      font-size: 15px;
+      font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s, opacity 0.2s;
-    }
-
-    button:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    #stato {
-      margin: 14px 0 0;
-      min-height: 21px;
-      font-size: 14px;
-      line-height: 1.45;
-    }
-
-    .stato-errore {
-      color: var(--error);
-    }
-
-    .stato-ok {
-      color: var(--ok);
-    }
-
-    .stato-info {
+      margin-bottom: 5px;
       color: var(--muted);
     }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .summary-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 18px;
+      text-align: center;
+    }
+    .ok { color: #16a34a; }
+    .err { color: #ef4444; }
   </style>
 </head>
 <body>
-  <main class="card">
-    <span class="badge">Richiesta rapida</span>
-    <h1>Prenota il tuo appuntamento</h1>
-    <p class="subtitle">Compila i campi qui sotto: ti ricontattiamo al più presto.</p>
-
-    <form id="lead-form" novalidate>
-      <div class="field">
-        <label for="nome">Nome e cognome</label>
-        <input type="text" id="nome" name="nome" placeholder="Es. Marco Rossi" required />
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="salon-picker">
+          <span>Barbershop Booking</span>
+          <span class="salon-badge" id="giorno-badge"></span>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="theme-toggle" title="Cambia tema Light/Dark">◐</button>
+        </div>
       </div>
+      <div class="greeting">Scegli giorno, barbiere e orario</div>
+      <div class="days-strip" id="days-strip"></div>
+    </header>
 
-      <div class="field">
-        <label for="telefono">Telefono</label>
-        <input type="tel" id="telefono" name="telefono" placeholder="Es. +39 333 1234567" required />
+    <main class="board-wrap" id="board"></main>
+
+    <div class="bottom-dock">
+      <div class="service-pill-wrap">
+        <button class="service-pill" id="service-pill-btn">Taglio e shampoo</button>
       </div>
+      <nav class="bottom-nav">
+        <button class="nav-btn" id="nav-shop" type="button">
+          <span>🛍️</span>
+          <span>Shop</span>
+        </button>
+        <button class="nav-btn active" id="nav-home" type="button">
+          <span>🏠</span>
+          <span>Home</span>
+        </button>
+        <button class="nav-btn" id="nav-book" type="button">
+          <span>📅</span>
+          <span>Prenota</span>
+        </button>
+      </nav>
+    </div>
+  </div>
 
-      <div class="field">
-        <label for="servizio">Servizio richiesto</label>
-        <input type="text" id="servizio" name="servizio" placeholder="Es. Taglio + barba / Consulenza" required />
+  <!-- Modale Coda (stile video) -->
+  <div class="overlay" id="queue-modal">
+    <div class="sheet">
+      <h3>Avvisami se si libera un posto</h3>
+      <p class="sub" id="queue-subtitle">Ti ricontattiamo appena si libera un orario</p>
+      <div class="choice-stack">
+        <button class="choice-btn" data-coda="In coda - Mattino">Mattino</button>
+        <button class="choice-btn" data-coda="In coda - Pomeriggio">Pomeriggio</button>
+        <button class="choice-btn" data-coda="In coda - Indifferente">Indifferente</button>
       </div>
+      <button class="cancel-link" id="close-queue">Annulla</button>
+    </div>
+  </div>
 
-      <div class="field">
-        <label for="barbiere">Barbiere</label>
-        <select id="barbiere" name="barbiere" required>
-          <option value="">Seleziona un barbiere</option>
-          <option value="Salvatore">Salvatore</option>
-          <option value="Andrea">Andrea</option>
-          <option value="Gabriele">Gabriele</option>
-          <option value="Antonino">Antonino</option>
-          <option value="Mattia">Mattia</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="data_giorno">Giorno</label>
-        <select id="data_giorno" name="data_giorno" required>
-          <option value="">Seleziona un giorno</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="orario">Orario o coda</label>
-        <select id="orario" name="orario" required>
-          <option value="">Seleziona un orario</option>
-          <option value="08:30">08:30</option>
-          <option value="09:15">09:15</option>
-          <option value="10:00">10:00</option>
-          <option value="10:45">10:45</option>
-          <option value="11:30">11:30</option>
-          <option value="12:15">12:15</option>
-          <option value="13:00">13:00</option>
-          <option value="13:45">13:45</option>
-          <option value="14:30">14:30</option>
-          <option value="15:15">15:15</option>
-          <option value="16:00">16:00</option>
-          <option value="16:45">16:45</option>
-          <option value="17:30">17:30</option>
-          <option value="18:15">18:15</option>
-          <option value="19:00">19:00</option>
-          <option value="19:45">19:45</option>
-          <option value="In coda - Mattino">Metti in coda — Mattino</option>
-          <option value="In coda - Pomeriggio">Metti in coda — Pomeriggio</option>
-          <option value="In coda - Indifferente">Metti in coda — Indifferente</option>
-        </select>
-      </div>
-
-      <button type="submit" id="invia-btn">Invia richiesta</button>
-    </form>
-
-    <p id="stato" class="stato-info" role="status" aria-live="polite"></p>
-  </main>
+  <!-- Modale Conferma Prenotazione -->
+  <div class="overlay" id="booking-modal">
+    <div class="sheet">
+      <h3>Completa la prenotazione</h3>
+      <p class="sub">Inserisci i tuoi dati per confermare la richiesta</p>
+      <div class="summary-box" id="booking-summary"></div>
+      <form id="booking-form">
+        <div class="field">
+          <label for="nome">Nome e cognome</label>
+          <input type="text" id="nome" placeholder="Es. Marco Rossi" required />
+        </div>
+        <div class="field">
+          <label for="telefono">Telefono</label>
+          <input type="tel" id="telefono" placeholder="Es. +39 333 1234567" required />
+        </div>
+        <div class="field">
+          <label for="servizio">Servizio</label>
+          <select id="servizio">
+            <option value="Taglio e shampoo">Taglio e shampoo</option>
+            <option value="Taglio capelli">Taglio capelli</option>
+            <option value="Barba">Barba</option>
+            <option value="Taglio e barba">Taglio e barba</option>
+          </select>
+        </div>
+        <button class="choice-btn" type="submit" id="submit-booking">Conferma prenotazione</button>
+      </form>
+      <p class="status-msg" id="booking-status"></p>
+      <button class="cancel-link" id="close-booking">Chiudi</button>
+    </div>
+  </div>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const SUPABASE_URL = "https://ulxtazbbkdaotqiiorjc.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_u0pwMTV52axu1Howfci7g_tFkib6i-";
-
+    const SUPABASE_ANON_KEY = "sb_publishable_uQpwMTVjS2axu1Howfci7g_tFkib6i-";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const form = document.getElementById("lead-form");
-    const giornoSelect = document.getElementById("data_giorno");
-    const btn = document.getElementById("invia-btn");
-    const stato = document.getElementById("stato");
+    const BARBIERI = [
+      { nome: "Salvatore", foto: "" },
+      { nome: "Andrea", foto: "" },
+      { nome: "Gabriele", foto: "" },
+      { nome: "Antonino", foto: "" },
+      { nome: "Mattia", foto: "" }
+    ];
 
-    const giorniBrevi = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+    const ORARI = [
+      "08:30", "09:15", "10:00", "10:45",
+      "11:30", "12:15", "13:00", "13:45",
+      "14:30", "15:15", "16:00", "16:45",
+      "17:30", "18:15", "19:00", "19:45"
+    ];
 
-    function popolaGiorni(numGiorni = 14) {
-      const oggi = new Date();
-      for (let i = 0; i < numGiorni; i++) {
-        const d = new Date(oggi);
-        d.setDate(oggi.getDate() + i);
-        const anno = d.getFullYear();
-        const mese = String(d.getMonth() + 1).padStart(2, "0");
-        const giornoMese = String(d.getDate()).padStart(2, "0");
-        const isoDate = `${anno}-${mese}-${giornoMese}`;
-        const etichetta = `${giorniBrevi[d.getDay()]} ${d.getDate()}`;
+    const LETTERE_GIORNO = ["D", "L", "M", "M", "G", "V", "S"];
+    const GIORNI_BREVI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
 
-        const opt = document.createElement("option");
-        opt.value = isoDate;
-        opt.textContent = etichetta;
-        giornoSelect.appendChild(opt);
-      }
+    const days = [];
+    const baseDate = new Date();
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(baseDate);
+      d.setDate(baseDate.getDate() + i);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      days.push({
+        iso: `${yyyy}-${mm}-${dd}`,
+        letter: LETTERE_GIORNO[d.getDay()],
+        num: d.getDate(),
+        tag: `${GIORNI_BREVI[d.getDay()]} ${d.getDate()}`
+      });
     }
 
-    popolaGiorni(14);
+    let selectedDayIndex = 0;
+    let pendingBooking = {
+      barbiere: "Salvatore",
+      dataGiorno: days[0].iso,
+      giornoTag: days[0].tag,
+      orario: "09:15"
+    };
 
-    function setStato(testo, tipo = "info") {
-      stato.textContent = testo;
-      stato.className = `stato-${tipo}`;
+    const daysStrip = document.getElementById("days-strip");
+    const board = document.getElementById("board");
+    const giornoBadge = document.getElementById("giorno-badge");
+    const queueModal = document.getElementById("queue-modal");
+    const queueSubtitle = document.getElementById("queue-subtitle");
+    const bookingModal = document.getElementById("booking-modal");
+    const bookingSummary = document.getElementById("booking-summary");
+    const bookingForm = document.getElementById("booking-form");
+    const bookingStatus = document.getElementById("booking-status");
+    const servizioSelect = document.getElementById("servizio");
+    const servicePillBtn = document.getElementById("service-pill-btn");
+
+    // Tema Light / Dark
+    const themeToggle = document.getElementById("theme-toggle");
+    themeToggle.addEventListener("click", () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+    });
+
+    // Sincronizza pillola servizio in basso
+    servicePillBtn.addEventListener("click", () => {
+      const currentIdx = servizioSelect.selectedIndex;
+      servizioSelect.selectedIndex = (currentIdx + 1) % servizioSelect.options.length;
+      servicePillBtn.textContent = servizioSelect.value;
+    });
+
+    servizioSelect.addEventListener("change", () => {
+      servicePillBtn.textContent = servizioSelect.value;
+    });
+
+    function renderDays() {
+      daysStrip.innerHTML = "";
+      days.forEach((day, idx) => {
+        const el = document.createElement("div");
+        el.className = `day-item ${idx === selectedDayIndex ? "active" : ""}`;
+        el.innerHTML = `
+          <span class="day-letter">${day.letter}</span>
+          <span class="day-num">${day.num}</span>
+        `;
+        el.addEventListener("click", () => {
+          selectedDayIndex = idx;
+          renderDays();
+          renderBoard();
+        });
+        daysStrip.appendChild(el);
+      });
     }
 
-    function getOraItalia() {
-      return new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" });
+    function renderBoard() {
+      const currentDay = days[selectedDayIndex];
+      giornoBadge.textContent = currentDay.tag;
+      board.innerHTML = "";
+
+      BARBIERI.forEach((b, bIdx) => {
+        const col = document.createElement("section");
+        col.className = "barber-col";
+
+        const isFull = (selectedDayIndex + bIdx) % 5 === 1;
+        const isFew = !isFull && (selectedDayIndex + bIdx) % 3 === 0;
+        const availText = isFull ? "Al completo" : (isFew ? "Ultimi posti" : "");
+        const availClass = isFull ? "avail-full" : (isFew ? "avail-few" : "avail-open");
+
+        const avatarContent = b.foto
+          ? `<img src="${b.foto}" alt="${b.nome}" />`
+          : b.nome.slice(0, 2).toUpperCase();
+
+        const slotsHtml = isFull
+          ? ""
+          : ORARI.map(ora => `<button class="slot-pill" type="button" data-ora="${ora}">${ora}</button>`).join("");
+
+        col.innerHTML = `
+          <div class="barber-card">
+            <div class="barber-date-tag">${currentDay.tag}</div>
+            <div class="barber-name">${b.nome}</div>
+            <div class="barber-avatar-wrap">${avatarContent}</div>
+            <div class="avail-label ${availClass}">${availText}</div>
+            <button class="queue-btn" type="button">Metti in coda</button>
+          </div>
+          <div class="slots-list">${slotsHtml}</div>
+        `;
+
+        col.querySelector(".queue-btn").addEventListener("click", () => {
+          pendingBooking = {
+            barbiere: b.nome,
+            dataGiorno: currentDay.iso,
+            giornoTag: currentDay.tag,
+            orario: ""
+          };
+          queueSubtitle.textContent = `${b.nome} · ${currentDay.tag}`;
+          queueModal.classList.add("open");
+        });
+
+        col.querySelectorAll(".slot-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            openBookingModal({
+              barbiere: b.nome,
+              dataGiorno: currentDay.iso,
+              giornoTag: currentDay.tag,
+              orario: btn.dataset.ora
+            });
+          });
+        });
+
+        board.appendChild(col);
+      });
     }
 
-    form.addEventListener("submit", async (e) => {
+    document.querySelectorAll("#queue-modal .choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        queueModal.classList.remove("open");
+        openBookingModal({
+          ...pendingBooking,
+          orario: btn.dataset.coda
+        });
+      });
+    });
+
+    document.getElementById("close-queue").addEventListener("click", () => {
+      queueModal.classList.remove("open");
+    });
+
+    document.getElementById("close-booking").addEventListener("click", () => {
+      bookingModal.classList.remove("open");
+    });
+
+    document.getElementById("nav-book").addEventListener("click", () => {
+      openBookingModal({
+        barbiere: BARBIERI[0].nome,
+        dataGiorno: days[selectedDayIndex].iso,
+        giornoTag: days[selectedDayIndex].tag,
+        orario: ORARI[0]
+      });
+    });
+
+    function openBookingModal(info) {
+      pendingBooking = info;
+      bookingStatus.textContent = "";
+      bookingStatus.className = "status-msg";
+      bookingSummary.innerHTML = `
+        <strong>Barbiere:</strong> ${info.barbiere}<br>
+        <strong>Giorno:</strong> ${info.giornoTag} (${info.dataGiorno})<br>
+        <strong>Orario / Coda:</strong> ${info.orario}
+      `;
+      bookingModal.classList.add("open");
+    }
+
+    bookingForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-
       const nome = document.getElementById("nome").value.trim();
-      const telefonoPulito = document.getElementById("telefono").value.replace(/\s+/g, "").trim();
-      const servizio = document.getElementById("servizio").value.trim();
-      const barbiere = document.getElementById("barbiere").value;
-      const dataGiorno = document.getElementById("data_giorno").value;
-      const orario = document.getElementById("orario").value;
+      const telefono = document.getElementById("telefono").value.replace(/\s+/g, "").trim();
+      const servizio = servizioSelect.value;
 
-      if (nome.length < 2) {
-        setStato("Inserisci un nome valido (almeno 2 caratteri).", "errore");
+      if (nome.length < 2 || telefono.length < 7) {
+        bookingStatus.textContent = "Inserisci nome e telefono validi.";
+        bookingStatus.className = "status-msg err";
         return;
       }
 
-      if (telefonoPulito.length < 7 || telefonoPulito.length > 20) {
-        setStato("Inserisci un numero di telefono valido.", "errore");
-        return;
-      }
+      const submitBtn = document.getElementById("submit-booking");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Invio in corso...";
 
-      if (servizio.length < 2) {
-        setStato("Indica il servizio richiesto.", "errore");
-        return;
-      }
+      const oraLocale = new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" });
 
-      if (!barbiere) {
-        setStato("Seleziona il barbiere.", "errore");
-        return;
-      }
+      const { error } = await supabase.from("clienti_lead").insert([{
+        nome,
+        telefono,
+        servizio,
+        ora_locale: oraLocale,
+        barbiere: pendingBooking.barbiere,
+        data_giorno: pendingBooking.dataGiorno,
+        orario: pendingBooking.orario,
+        stato: "Nuova"
+      }]);
 
-      if (!dataGiorno) {
-        setStato("Seleziona il giorno.", "errore");
-        return;
-      }
-
-      if (!orario) {
-        setStato("Seleziona un orario o un'opzione di coda.", "errore");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Invio in corso...";
-      setStato("Invio dei dati in corso...", "info");
-
-      const oraItalia = getOraItalia();
-
-      const { error } = await supabase
-        .from("clienti_lead")
-        .insert([{
-          nome,
-          telefono: telefonoPulito,
-          servizio,
-          ora_locale: oraItalia,
-          barbiere,
-          data_giorno: dataGiorno,
-          orario,
-          stato: "Nuova"
-        }]);
-
-      btn.disabled = false;
-      btn.textContent = "Invia richiesta";
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Conferma prenotazione";
 
       if (error) {
-        setStato("Errore durante l'invio. Riprova tra qualche istante.", "errore");
+        bookingStatus.textContent = `Errore: ${error.message}`;
+        bookingStatus.className = "status-msg err";
         return;
       }
 
-      form.reset();
-      setStato("Richiesta inviata! Ti contatteremo presto.", "ok");
+      bookingStatus.textContent = "Prenotazione inviata! Ti contatteremo presto.";
+      bookingStatus.className = "status-msg ok";
+      bookingForm.reset();
+      setTimeout(() => bookingModal.classList.remove("open"), 1100);
     });
+
+    renderDays();
+    renderBoard();
   </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
