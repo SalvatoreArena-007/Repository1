@@ -6,15 +6,15 @@
   <title>Prenota la tua consulenza</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --accent: #d4af37;
-      --accent-hover: #e2c04d;
-      --border: #2a2f3a;
-      --error: #ef4444;
-      --success: #22c55e;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --border: #334155;
+      --error: #f87171;
+      --ok: #4ade80;
     }
 
     * {
@@ -26,15 +26,15 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 20px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1d222d, var(--bg));
+      padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b, var(--bg));
       color: var(--text);
     }
 
     .card {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -52,7 +52,7 @@
       margin-bottom: 8px;
     }
 
-    h2 {
+    h1 {
       margin: 0 0 8px;
       font-size: 24px;
     }
@@ -71,39 +71,41 @@
     label {
       display: block;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       margin-bottom: 6px;
-      color: #d6dce6;
+      color: #e2e8f0;
     }
 
-    input {
+    input,
+    select {
       width: 100%;
       padding: 12px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #11141a;
+      background: #0f172a;
       color: var(--text);
       font-size: 15px;
       outline: none;
-      transition: border-color 0.2s ease;
+      transition: border-color 0.2s;
     }
 
-    input:focus {
+    input:focus,
+    select:focus {
       border-color: var(--accent);
     }
 
     button {
       width: 100%;
-      margin-top: 6px;
+      margin-top: 8px;
       padding: 13px 16px;
       border: none;
       border-radius: 10px;
       background: var(--accent);
-      color: #111317;
+      color: #082f49;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s ease, opacity 0.2s ease;
+      transition: background 0.2s, opacity 0.2s;
     }
 
     button:hover:not(:disabled) {
@@ -111,13 +113,13 @@
     }
 
     button:disabled {
-      opacity: 0.65;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     #stato {
       margin: 14px 0 0;
-      min-height: 20px;
+      min-height: 21px;
       font-size: 14px;
       line-height: 1.45;
     }
@@ -127,7 +129,7 @@
     }
 
     .stato-ok {
-      color: var(--success);
+      color: var(--ok);
     }
 
     .stato-info {
@@ -138,7 +140,7 @@
 <body>
   <main class="card">
     <span class="badge">Richiesta rapida</span>
-    <h2>Lascia i tuoi dati</h2>
+    <h1>Prenota il tuo appuntamento</h1>
     <p class="subtitle">Compila i campi qui sotto: ti ricontattiamo al più presto.</p>
 
     <form id="lead-form" novalidate>
@@ -149,12 +151,57 @@
 
       <div class="field">
         <label for="telefono">Telefono</label>
-        <input type="tel" id="telefono" name="telefono" placeholder="Es. 3331234567" required />
+        <input type="tel" id="telefono" name="telefono" placeholder="Es. +39 333 1234567" required />
       </div>
 
       <div class="field">
         <label for="servizio">Servizio richiesto</label>
         <input type="text" id="servizio" name="servizio" placeholder="Es. Taglio + barba / Consulenza" required />
+      </div>
+
+      <div class="field">
+        <label for="barbiere">Barbiere</label>
+        <select id="barbiere" name="barbiere" required>
+          <option value="">Seleziona un barbiere</option>
+          <option value="Salvatore">Salvatore</option>
+          <option value="Andrea">Andrea</option>
+          <option value="Gabriele">Gabriele</option>
+          <option value="Antonino">Antonino</option>
+          <option value="Mattia">Mattia</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="data_giorno">Giorno</label>
+        <select id="data_giorno" name="data_giorno" required>
+          <option value="">Seleziona un giorno</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="orario">Orario o coda</label>
+        <select id="orario" name="orario" required>
+          <option value="">Seleziona un orario</option>
+          <option value="08:30">08:30</option>
+          <option value="09:15">09:15</option>
+          <option value="10:00">10:00</option>
+          <option value="10:45">10:45</option>
+          <option value="11:30">11:30</option>
+          <option value="12:15">12:15</option>
+          <option value="13:00">13:00</option>
+          <option value="13:45">13:45</option>
+          <option value="14:30">14:30</option>
+          <option value="15:15">15:15</option>
+          <option value="16:00">16:00</option>
+          <option value="16:45">16:45</option>
+          <option value="17:30">17:30</option>
+          <option value="18:15">18:15</option>
+          <option value="19:00">19:00</option>
+          <option value="19:45">19:45</option>
+          <option value="In coda - Mattino">Metti in coda — Mattino</option>
+          <option value="In coda - Pomeriggio">Metti in coda — Pomeriggio</option>
+          <option value="In coda - Indifferente">Metti in coda — Indifferente</option>
+        </select>
       </div>
 
       <button type="submit" id="invia-btn">Invia richiesta</button>
@@ -167,13 +214,36 @@
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const SUPABASE_URL = "https://ulxtazbbkdaotqiiorjc.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_uQpwMTVjS2axu1Howfci7g_tFkib6i-";
+    const SUPABASE_ANON_KEY = "sb_publishable_u0pwMTV52axu1Howfci7g_tFkib6i-";
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const form = document.getElementById("lead-form");
+    const giornoSelect = document.getElementById("data_giorno");
     const btn = document.getElementById("invia-btn");
     const stato = document.getElementById("stato");
+
+    const giorniBrevi = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+
+    function popolaGiorni(numGiorni = 14) {
+      const oggi = new Date();
+      for (let i = 0; i < numGiorni; i++) {
+        const d = new Date(oggi);
+        d.setDate(oggi.getDate() + i);
+        const anno = d.getFullYear();
+        const mese = String(d.getMonth() + 1).padStart(2, "0");
+        const giornoMese = String(d.getDate()).padStart(2, "0");
+        const isoDate = `${anno}-${mese}-${giornoMese}`;
+        const etichetta = `${giorniBrevi[d.getDay()]} ${d.getDate()}`;
+
+        const opt = document.createElement("option");
+        opt.value = isoDate;
+        opt.textContent = etichetta;
+        giornoSelect.appendChild(opt);
+      }
+    }
+
+    popolaGiorni(14);
 
     function setStato(testo, tipo = "info") {
       stato.textContent = testo;
@@ -188,22 +258,39 @@
       e.preventDefault();
 
       const nome = document.getElementById("nome").value.trim();
-      const telefonoPulito = document.getElementById("telefono").value.replace(/[^\d+]/g, "").trim();
-      const cifreTelefono = telefonoPulito.replace(/\D/g, "");
+      const telefonoPulito = document.getElementById("telefono").value.replace(/\s+/g, "").trim();
       const servizio = document.getElementById("servizio").value.trim();
+      const barbiere = document.getElementById("barbiere").value;
+      const dataGiorno = document.getElementById("data_giorno").value;
+      const orario = document.getElementById("orario").value;
 
       if (nome.length < 2) {
         setStato("Inserisci un nome valido (almeno 2 caratteri).", "errore");
         return;
       }
 
-      if (cifreTelefono.length < 7 || cifreTelefono.length > 15) {
-        setStato("Inserisci un numero di telefono valido (tra 7 e 15 cifre).", "errore");
+      if (telefonoPulito.length < 7 || telefonoPulito.length > 20) {
+        setStato("Inserisci un numero di telefono valido.", "errore");
         return;
       }
 
       if (servizio.length < 2) {
         setStato("Indica il servizio richiesto.", "errore");
+        return;
+      }
+
+      if (!barbiere) {
+        setStato("Seleziona il barbiere.", "errore");
+        return;
+      }
+
+      if (!dataGiorno) {
+        setStato("Seleziona il giorno.", "errore");
+        return;
+      }
+
+      if (!orario) {
+        setStato("Seleziona un orario o un'opzione di coda.", "errore");
         return;
       }
 
@@ -215,7 +302,16 @@
 
       const { error } = await supabase
         .from("clienti_lead")
-        .insert([{ nome, telefono: telefonoPulito, servizio, ora_locale: oraItalia }]);
+        .insert([{
+          nome,
+          telefono: telefonoPulito,
+          servizio,
+          ora_locale: oraItalia,
+          barbiere,
+          data_giorno: dataGiorno,
+          orario,
+          stato: "Nuova"
+        }]);
 
       btn.disabled = false;
       btn.textContent = "Invia richiesta";
@@ -226,7 +322,7 @@
       }
 
       form.reset();
-      setStato(`Richiesta inviata! Ti contatteremo presto.`, "ok");
+      setStato("Richiesta inviata! Ti contatteremo presto.", "ok");
     });
   </script>
 </body>
