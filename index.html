@@ -59,16 +59,53 @@
       min-height: 100vh;
     }
 
-    .app-shell {
+    .gate-screen {
       width: 100%;
       max-width: 440px;
       min-height: 100vh;
       background: var(--bg);
       display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .gate-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .gate-card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .gate-card p.sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: none;
       flex-direction: column;
       position: relative;
       box-shadow: var(--shadow);
       padding-bottom: 132px;
+    }
+
+    .app-shell.visible {
+      display: flex;
     }
 
     .topbar {
@@ -220,9 +257,9 @@
     .barber-date-tag {
       background: var(--blue);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 4px 6px;
     }
 
     .barber-name {
@@ -255,7 +292,6 @@
     }
     .avail-few { color: #d97706; }
     .avail-full { color: #ef4444; }
-    .avail-open { color: var(--blue); }
 
     .queue-btn {
       width: calc(100% - 16px);
@@ -290,12 +326,6 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 3px 8px rgba(43, 143, 214, 0.22);
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-
-    .slot-pill:hover {
-      background: var(--blue-dark);
-      transform: translateY(-1px);
     }
 
     .view-panel {
@@ -566,7 +596,61 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <!-- Schermata Obbligatoria di Registrazione / Accesso prima dell'app -->
+  <section class="gate-screen" id="auth-gate">
+    <div class="gate-card">
+      <h2>Benvenuto in Salone</h2>
+      <p class="sub">Registrati o accedi con il tuo account per vedere gli orari e prenotare</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-register" type="button">Registrati</button>
+        <button class="auth-tab" id="tab-login" type="button">Accedi</button>
+      </div>
+
+      <form id="register-form">
+        <div class="field">
+          <label for="reg-username">Nome utente (univoco)</label>
+          <input type="text" id="reg-username" placeholder="Es. marco_rossi" minlength="3" required />
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" placeholder="nome@email.it" required />
+        </div>
+        <div class="field">
+          <label for="reg-password">Password (min. 6 caratteri)</label>
+          <input type="password" id="reg-password" placeholder="••••••••" minlength="6" required />
+        </div>
+        <button class="choice-btn" type="submit" id="reg-submit-btn">Registrati e invia codice a 6 cifre</button>
+      </form>
+
+      <form id="otp-form" style="display:none;">
+        <div class="summary-box" id="otp-info-box"></div>
+        <div class="field">
+          <label for="otp-code">Codice di verifica a 6 cifre</label>
+          <input type="text" id="otp-code" inputmode="numeric" maxlength="6" placeholder="123456" required />
+        </div>
+        <button class="choice-btn" type="submit" id="otp-submit-btn">Verifica codice ed entra</button>
+        <button class="cancel-link" id="resend-otp-btn" type="button">Invia di nuovo il codice</button>
+      </form>
+
+      <form id="login-form" style="display:none;">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="nome@email.it" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <button class="choice-btn" type="submit" id="login-submit-btn">Entra</button>
+      </form>
+
+      <p class="status-msg" id="auth-status"></p>
+    </div>
+  </section>
+
+  <!-- App Principale (visibile solo dopo autenticazione) -->
+  <div class="app-shell" id="app-shell">
     <header class="topbar">
       <div class="topbar-row">
         <div class="salon-picker">
@@ -574,7 +658,7 @@
           <span class="salon-badge" id="giorno-badge"></span>
         </div>
         <div class="topbar-actions">
-          <button class="account-pill-btn" id="open-auth-btn" type="button">Accedi</button>
+          <button class="account-pill-btn" id="logout-btn" type="button">Esci</button>
           <button class="icon-btn" id="theme-toggle" title="Cambia tema Light/Dark">◐</button>
         </div>
       </div>
@@ -663,7 +747,7 @@
         <button class="choice-btn" data-coda="In coda - Pomeriggio">Pomeriggio</button>
         <button class="choice-btn" data-coda="In coda - Indifferente">Indifferente</button>
       </div>
-      <button class="cancel-link" id="close-queue">Annulla</button>
+      <button class="cancel-link" id="close-queue" type="button">Annulla</button>
     </div>
   </div>
 
@@ -679,71 +763,7 @@
           <input type="text" id="nome" placeholder="Es. Marco Rossi" required />
         </div>
         <div class="field">
-          <label for="telefono">Telefono</label>
-          <input type="tel" id="telefono" placeholder="Es. +39 333 1234567" required />
-        </div>
-        <div class="field">
-          <label for="servizio">Servizio</label>
-          <select id="servizio">
-            <option value="Taglio e shampoo">Taglio e shampoo</option>
-            <option value="Taglio capelli">Taglio capelli</option>
-            <option value="Barba">Barba</option>
-            <option value="Taglio e barba">Taglio e barba</option>
-          </select>
-        </div>
-        <button class="choice-btn" type="submit" id="submit-booking">Conferma prenotazione</button>
-      </form>
-      <p class="status-msg" id="booking-status"></p>
-      <button class="cancel-link" id="close-booking">Chiudi</button>
-    </div>
-  </div>
-
-  <!-- Modale Registrazione / Accesso con Username univoco e Codice OTP 6 cifre -->
-  <div class="overlay" id="auth-modal">
-    <div class="sheet">
-      <h3 id="auth-title">Area Account</h3>
-      <p class="sub" id="auth-subtitle">Registrati o accedi per salvare le tue prenotazioni</p>
-
-      <div id="logged-in-panel" style="display:none;">
-        <div class="summary-box" id="user-profile-box"></div>
-        <button class="choice-btn secondary" id="logout-btn" type="button">Esci dall'account</button>
-      </div>
-
-      <div id="guest-auth-panel">
-        <div class="auth-tabs">
-          <button class="auth-tab active" id="tab-register" type="button">Registrati</button>
-          <button class="auth-tab" id="tab-login" type="button">Accedi</button>
-        </div>
-
-        <form id="register-form">
-          <div class="field">
-            <label for="reg-username">Nome utente (univoco)</label>
-            <input type="text" id="reg-username" placeholder="Es. marco_rossi" minlength="3" required />
-          </div>
-          <div class="field">
-            <label for="reg-email">Email</label>
-            <input type="email" id="reg-email" placeholder="nome@email.it" required />
-          </div>
-          <div class="field">
-            <label for="reg-password">Password (min. 6 caratteri)</label>
-            <input type="password" id="reg-password" placeholder="••••••••" minlength="6" required />
-          </div>
-          <button class="choice-btn" type="submit" id="reg-submit-btn">Invia codice a 6 cifre</button>
-        </form>
-
-        <form id="otp-form" style="display:none;">
-          <div class="summary-box" id="otp-info-box"></div>
-          <div class="field">
-            <label for="otp-code">Codice di verifica a 6 cifre</label>
-            <input type="text" id="otp-code" inputmode="numeric" maxlength="6" placeholder="123456" required />
-          </div>
-          <button class="choice-btn" type="submit" id="otp-submit-btn">Verifica codice e attiva account</button>
-          <button class="cancel-link" id="resend-otp-btn" type="button">Invia di nuovo il codice</button>
-        </form>
-
-        <form id="login-form" style="display:none;">
-          <div class="field">
-     <!DOCTYPE html>
+          <label for="telefono">Telefono</l<!DOCTYPE html>
 <html lang="it" data-theme="light">
 <head>
   <meta charset="UTF-8" />
@@ -804,16 +824,53 @@
       min-height: 100vh;
     }
 
-    .app-shell {
+    .gate-screen {
       width: 100%;
       max-width: 440px;
       min-height: 100vh;
       background: var(--bg);
       display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .gate-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .gate-card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .gate-card p.sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: none;
       flex-direction: column;
       position: relative;
       box-shadow: var(--shadow);
       padding-bottom: 132px;
+    }
+
+    .app-shell.visible {
+      display: flex;
     }
 
     .topbar {
@@ -965,9 +1022,9 @@
     .barber-date-tag {
       background: var(--blue);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 4px 6px;
     }
 
     .barber-name {
@@ -1000,7 +1057,6 @@
     }
     .avail-few { color: #d97706; }
     .avail-full { color: #ef4444; }
-    .avail-open { color: var(--blue); }
 
     .queue-btn {
       width: calc(100% - 16px);
@@ -1035,12 +1091,6 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 3px 8px rgba(43, 143, 214, 0.22);
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-
-    .slot-pill:hover {
-      background: var(--blue-dark);
-      transform: translateY(-1px);
     }
 
     .view-panel {
@@ -1311,7 +1361,61 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <!-- Schermata Obbligatoria di Registrazione / Accesso prima dell'app -->
+  <section class="gate-screen" id="auth-gate">
+    <div class="gate-card">
+      <h2>Benvenuto in Salone</h2>
+      <p class="sub">Registrati o accedi con il tuo account per vedere gli orari e prenotare</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-register" type="button">Registrati</button>
+        <button class="auth-tab" id="tab-login" type="button">Accedi</button>
+      </div>
+
+      <form id="register-form">
+        <div class="field">
+          <label for="reg-username">Nome utente (univoco)</label>
+          <input type="text" id="reg-username" placeholder="Es. marco_rossi" minlength="3" required />
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" placeholder="nome@email.it" required />
+        </div>
+        <div class="field">
+          <label for="reg-password">Password (min. 6 caratteri)</label>
+          <input type="password" id="reg-password" placeholder="••••••••" minlength="6" required />
+        </div>
+        <button class="choice-btn" type="submit" id="reg-submit-btn">Registrati e invia codice a 6 cifre</button>
+      </form>
+
+      <form id="otp-form" style="display:none;">
+        <div class="summary-box" id="otp-info-box"></div>
+        <div class="field">
+          <label for="otp-code">Codice di verifica a 6 cifre</label>
+          <input type="text" id="otp-code" inputmode="numeric" maxlength="6" placeholder="123456" required />
+        </div>
+        <button class="choice-btn" type="submit" id="otp-submit-btn">Verifica codice ed entra</button>
+        <button class="cancel-link" id="resend-otp-btn" type="button">Invia di nuovo il codice</button>
+      </form>
+
+      <form id="login-form" style="display:none;">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="nome@email.it" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <button class="choice-btn" type="submit" id="login-submit-btn">Entra</button>
+      </form>
+
+      <p class="status-msg" id="auth-status"></p>
+    </div>
+  </section>
+
+  <!-- App Principale (visibile solo dopo autenticazione) -->
+  <div class="app-shell" id="app-shell">
     <header class="topbar">
       <div class="topbar-row">
         <div class="salon-picker">
@@ -1319,7 +1423,7 @@
           <span class="salon-badge" id="giorno-badge"></span>
         </div>
         <div class="topbar-actions">
-          <button class="account-pill-btn" id="open-auth-btn" type="button">Accedi</button>
+          <button class="account-pill-btn" id="logout-btn" type="button">Esci</button>
           <button class="icon-btn" id="theme-toggle" title="Cambia tema Light/Dark">◐</button>
         </div>
       </div>
@@ -1408,7 +1512,7 @@
         <button class="choice-btn" data-coda="In coda - Pomeriggio">Pomeriggio</button>
         <button class="choice-btn" data-coda="In coda - Indifferente">Indifferente</button>
       </div>
-      <button class="cancel-link" id="close-queue">Annulla</button>
+      <button class="cancel-link" id="close-queue" type="button">Annulla</button>
     </div>
   </div>
 
@@ -1439,68 +1543,7 @@
         <button class="choice-btn" type="submit" id="submit-booking">Conferma prenotazione</button>
       </form>
       <p class="status-msg" id="booking-status"></p>
-      <button class="cancel-link" id="close-booking">Chiudi</button>
-    </div>
-  </div>
-
-  <!-- Modale Registrazione / Accesso con Username univoco e Codice OTP 6 cifre -->
-  <div class="overlay" id="auth-modal">
-    <div class="sheet">
-      <h3 id="auth-title">Area Account</h3>
-      <p class="sub" id="auth-subtitle">Registrati o accedi per salvare le tue prenotazioni</p>
-
-      <div id="logged-in-panel" style="display:none;">
-        <div class="summary-box" id="user-profile-box"></div>
-        <button class="choice-btn secondary" id="logout-btn" type="button">Esci dall'account</button>
-      </div>
-
-      <div id="guest-auth-panel">
-        <div class="auth-tabs">
-          <button class="auth-tab active" id="tab-register" type="button">Registrati</button>
-          <button class="auth-tab" id="tab-login" type="button">Accedi</button>
-        </div>
-
-        <form id="register-form">
-          <div class="field">
-            <label for="reg-username">Nome utente (univoco)</label>
-            <input type="text" id="reg-username" placeholder="Es. marco_rossi" minlength="3" required />
-          </div>
-          <div class="field">
-            <label for="reg-email">Email</label>
-            <input type="email" id="reg-email" placeholder="nome@email.it" required />
-          </div>
-          <div class="field">
-            <label for="reg-password">Password (min. 6 caratteri)</label>
-            <input type="password" id="reg-password" placeholder="••••••••" minlength="6" required />
-          </div>
-          <button class="choice-btn" type="submit" id="reg-submit-btn">Invia codice a 6 cifre</button>
-        </form>
-
-        <form id="otp-form" style="display:none;">
-          <div class="summary-box" id="otp-info-box"></div>
-          <div class="field">
-            <label for="otp-code">Codice di verifica a 6 cifre</label>
-            <input type="text" id="otp-code" inputmode="numeric" maxlength="6" placeholder="123456" required />
-          </div>
-          <button class="choice-btn" type="submit" id="otp-submit-btn">Verifica codice e attiva account</button>
-          <button class="cancel-link" id="resend-otp-btn" type="button">Invia di nuovo il codice</button>
-        </form>
-
-        <form id="login-form" style="display:none;">
-          <div class="field">
-            <label for="login-email">Email</label>
-            <input type="email" id="login-email" placeholder="nome@email.it" required />
-          </div>
-          <div class="field">
-            <label for="login-password">Password</label>
-            <input type="password" id="login-password" placeholder="••••••••" required />
-          </div>
-          <button class="choice-btn" type="submit" id="login-submit-btn">Entra</button>
-        </form>
-      </div>
-
-      <p class="status-msg" id="auth-status"></p>
-      <button class="cancel-link" id="close-auth" type="button">Chiudi</button>
+      <button class="cancel-link" id="close-booking" type="button">Chiudi</button>
     </div>
   </div>
 
@@ -1511,7 +1554,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_uQpwMTVjS2axu1Howfci7g_tFkib6i-";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const SALON_PHONE = "+390901234567";
     const SALON_WA = "390901234567";
 
     const BARBIERI = [
@@ -1532,7 +1574,6 @@
     const LETTERE_GIORNO = ["D", "L", "M", "M", "G", "V", "S"];
     const GIORNI_BREVI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
     const MESI_BREVI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
-    const MY_BOOKINGS_KEY = "barbershop_mie_prenotazioni_v1";
 
     let days = [];
     let selectedDayIndex = 0;
@@ -1548,6 +1589,8 @@
       orario: ""
     };
 
+    const authGate = document.getElementById("auth-gate");
+    const appShell = document.getElementById("app-shell");
     const daysStrip = document.getElementById("days-strip");
     const board = document.getElementById("board");
     const shopView = document.getElementById("shop-view");
@@ -1555,7 +1598,6 @@
     const myBookingsList = document.getElementById("my-bookings-list");
     const giornoBadge = document.getElementById("giorno-badge");
     const subHeaderText = document.getElementById("sub-header-text");
-    const openAuthBtn = document.getElementById("open-auth-btn");
 
     const shopContactModal = document.getElementById("shop-contact-modal");
     const shopProductLabel = document.getElementById("shop-product-label");
@@ -1570,11 +1612,9 @@
     const servizioSelect = document.getElementById("servizio");
     const servicePillBtn = document.getElementById("service-pill-btn");
 
-    const authModal = document.getElementById("auth-modal");
     const authStatus = document.getElementById("auth-status");
-    const guestAuthPanel = document.getElementById("guest-auth-panel");
-    const loggedInPanel = document.getElementById("logged-in-panel");
-    const userProfileBox = document.getElementById("user-profile-box");
+    const tabRegister = document.getElementById("tab-register");
+    const tabLogin = document.getElementById("tab-login");
     const registerForm = document.getElementById("register-form");
     const otpForm = document.getElementById("otp-form");
     const loginForm = document.getElementById("login-form");
@@ -1584,8 +1624,7 @@
       const parts = isoDate.split("-");
       if (parts.length !== 3) return isoDate;
       const [yyyy, mm, dd] = parts;
-      const monthIdx = Number(mm) - 1;
-      const monthLabel = MESI_BREVI[monthIdx] || mm;
+      const monthLabel = MESI_BREVI[Number(mm) - 1] || mm;
       return `${Number(dd)} ${monthLabel} ${yyyy}`;
     }
 
@@ -1618,14 +1657,13 @@
     function scheduleMidnightRefresh() {
       const now = new Date();
       const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
-      const msUntilMidnight = nextMidnight.getTime() - now.getTime();
       setTimeout(async () => {
         buildFourMonthsDays();
         renderDays();
         await loadOccupiedSlots();
         renderBoard();
         scheduleMidnightRefresh();
-      }, msUntilMidnight);
+      }, nextMidnight.getTime() - now.getTime());
     }
 
     async function loadOccupiedSlots() {
@@ -1642,88 +1680,222 @@
       );
     }
 
-    async function syncAuthState() {
-      const { data: { session } } = await supabase.auth.getSession();
-      currentUser = session?.user ?? null;
-      currentProfile = null;
+    async function enterAppForUser(user) {
+      currentUser = user;
+      const { data: prof } = await supabase
+        .from("profili")
+        .select("username, email")
+        .eq("id", user.id)
+        .maybeSingle();
 
-      if (currentUser) {
-        const { data: prof } = await supabase
-          .from("profili")
-          .select("username, email")
-          .eq("id", currentUser.id)
-          .maybeSingle();
+      currentProfile = prof || {
+        username: user.user_metadata?.username || user.email.split("@")[0],
+        email: user.email
+      };
 
-        currentProfile = prof || {
-          username: currentUser.user_metadata?.username || currentUser.email.split("@")[0],
-          email: currentUser.email
-        };
+      authGate.style.display = "none";
+      appShell.classList.add("visible");
 
-        openAuthBtn.textContent = `@${currentProfile.username}`;
-        guestAuthPanel.style.display = "none";
-        loggedInPanel.style.display = "block";
-        userProfileBox.innerHTML = `
-          <strong>Utente:</strong> @${currentProfile.username}<br>
-          <strong>Email:</strong> ${currentProfile.email}
-        `;
-      } else {
-        openAuthBtn.textContent = "Accedi";
-        guestAuthPanel.style.display = "block";
-        loggedInPanel.style.display = "none";
-      }
-
+      buildFourMonthsDays();
+      renderDays();
+      await loadOccupiedSlots();
+      renderBoard();
       if (activeTab === "bookings") {
         await renderMyBookings();
       }
     }
 
-    function getLocalBookings() {
-      try {
-        const raw = localStorage.getItem(MY_BOOKINGS_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
+    function showAuthGate() {
+      currentUser = null;
+      currentProfile = null;
+      appShell.classList.remove("visible");
+      authGate.style.display = "flex";
     }
 
-    function saveLocalBooking(entry) {
-      const current = getLocalBookings();
-      current.unshift(entry);
-      localStorage.setItem(MY_BOOKINGS_KEY, JSON.stringify(current));
-    }
+    tabRegister.addEventListener("click", () => {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      registerForm.style.display = "block";
+      otpForm.style.display = "none";
+      loginForm.style.display = "none";
+      authStatus.textContent = "";
+    });
+
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      registerForm.style.display = "none";
+      otpForm.style.display = "none";
+      loginForm.style.display = "block";
+      authStatus.textContent = "";
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("reg-username").value.trim().toLowerCase();
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value;
+
+      if (!/^[a-z0-9._]{3,20}$/.test(username)) {
+        authStatus.textContent = "Username: 3-20 caratteri (lettere minuscole, numeri, . o _).";
+        authStatus.className = "status-msg err";
+        return;
+      }
+
+      const btn = document.getElementById("reg-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Controllo username...";
+
+      const { data: existing, error: checkErr } = await supabase
+        .from("profili")
+        .select("id")
+        .eq("username", username)
+        .maybeSingle();
+
+      if (checkErr) {
+        btn.disabled = false;
+        btn.textContent = "Registrati e invia codice a 6 cifre";
+        authStatus.textContent = `Errore controllo username: ${checkErr.message}`;
+        authStatus.className = "status-msg err";
+        return;
+      }
+
+      if (existing) {
+        btn.disabled = false;
+        btn.textContent = "Registrati e invia codice a 6 cifre";
+        authStatus.textContent = "Nome utente già preso, scegline un altro.";
+        authStatus.className = "status-msg err";
+        return;
+      }
+
+      btn.textContent = "Invio codice...";
+      const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { username } }
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Registrati e invia codice a 6 cifre";
+
+      if (signUpErr) {
+        authStatus.textContent = `Errore registrazione: ${signUpErr.message}`;
+        authStatus.className = "status-msg err";
+        return;
+      }
+
+      pendingRegistration = { username, email, password, userId: signUpData?.user?.id || null };
+      registerForm.style.display = "none";
+      otpForm.style.display = "block";
+      document.getElementById("otp-info-box").innerHTML = `
+        Codice inviato a <strong>${email}</strong> per <strong>@${username}</strong>.<br>
+        Controlla la posta (anche Spam/Promozioni) e inserisci le 6 cifre.
+      `;
+      authStatus.textContent = "Inserisci il codice a 6 cifre ricevuto via email.";
+      authStatus.className = "status-msg ok";
+    });
+
+    document.getElementById("resend-otp-btn").addEventListener("click", async () => {
+      if (!pendingRegistration) return;
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: pendingRegistration.email
+      });
+      authStatus.textContent = error
+        ? `Errore invio: ${error.message}`
+        : "Codice inviato di nuovo! Controlla anche Spam.";
+      authStatus.className = error ? "status-msg err" : "status-msg ok";
+    });
+
+    otpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!pendingRegistration) return;
+
+      const token = document.getElementById("otp-code").value.trim();
+      if (!/^\d{6}$/.test(token)) {
+        authStatus.textContent = "Inserisci un codice numerico valido di 6 cifre.";
+        authStatus.className = "status-msg err";
+        return;
+      }
+
+      const btn = document.getElementById("otp-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Verifica...";
+
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: pendingRegistration.email,
+        token,
+        type: "signup"
+      });
+
+      if (error || !data?.user) {
+        btn.disabled = false;
+        btn.textContent = "Verifica codice ed entra";
+        authStatus.textContent = `Codice non valido: ${error?.message || "riprova"}`;
+        authStatus.className = "status-msg err";
+        return;
+      }
+
+      await supabase.from("profili").upsert([{
+        id: data.user.id,
+        username: pendingRegistration.username,
+        email: pendingRegistration.email
+      }]);
+
+      btn.disabled = false;
+      btn.textContent = "Verifica codice ed entra";
+      const verifiedUser = data.user;
+      pendingRegistration = null;
+      otpForm.reset();
+      registerForm.reset();
+      await enterAppForUser(verifiedUser);
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      const btn = document.getElementById("login-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Accesso...";
+
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = "Entra";
+
+      if (error || !data?.user) {
+        authStatus.textContent = `Accesso fallito: ${error?.message || "credenziali non valide"}`;
+        authStatus.className = "status-msg err";
+        return;
+      }
+
+      loginForm.reset();
+      await enterAppForUser(data.user);
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      showAuthGate();
+    });
 
     async function renderMyBookings() {
-      let list = [];
+      if (!currentUser) return;
 
-      if (currentUser) {
-        const { data, error } = await supabase
-          .from("clienti_lead")
-          .select("barbiere, data_giorno, orario, servizio, stato")
-          .eq("user_id", currentUser.id)
-          .order("id", { ascending: false });
+      const { data, error } = await supabase
+        .from("clienti_lead")
+        .select("barbiere, data_giorno, orario, servizio")
+        .eq("user_id", currentUser.id)
+        .order("id", { ascending: false });
 
-        if (!error && Array.isArray(data)) {
-          list = data.map(r => ({
-            barbiere: r.barbiere || "Barbiere",
-            dataGiorno: r.data_giorno || "",
-            giornoTag: formatDateWithYear(r.data_giorno) || r.data_giorno || "",
-            orario: r.orario || "",
-            servizio: r.servizio || ""
-          }));
-        }
-      } else {
-        list = getLocalBookings().map(item => ({
-          ...item,
-          giornoTag: item.giornoTag || formatDateWithYear(item.dataGiorno)
-        }));
-      }
+      const list = (!error && Array.isArray(data)) ? data : [];
 
       if (list.length === 0) {
         myBookingsList.innerHTML = `
           <div class="info-card">
-            <p class="info-card-title">Nessuna prenotazione attiva</p>
-            <p class="info-card-sub">${currentUser ? "Non hai ancora effettuato prenotazioni con questo account." : "Accedi o registrati per sincronizzare le tue prenotazioni su ogni dispositivo."}</p>
+            <p class="info-card-title">Nessuna prenotazione</p>
+            <p class="info-card-sub">Qui compariranno i tuoi appuntamenti con barbiere, giorno, anno e ora.</p>
           </div>
         `;
         return;
@@ -1732,7 +1904,7 @@
       myBookingsList.innerHTML = list.map(item => `
         <div class="info-card">
           <p class="info-card-title">${item.barbiere} · ${item.orario}</p>
-          <p class="info-card-sub">Giorno: <strong>${item.giornoTag}</strong><br>Servizio: ${item.servizio}</p>
+          <p class="info-card-sub">Giorno: <strong>${formatDateWithYear(item.data_giorno)}</strong><br>Servizio: ${item.servizio}</p>
         </div>
       `).join("");
     }
@@ -1752,9 +1924,7 @@
       } else if (tab === "shop") {
         subHeaderText.textContent = "Prodotti professionali disponibili in salone";
       } else {
-        subHeaderText.textContent = currentProfile
-          ? `Prenotazioni di @${currentProfile.username}`
-          : "Le tue prenotazioni personali";
+        subHeaderText.textContent = `Prenotazioni di @${currentProfile?.username || ""}`;
         renderMyBookings();
       }
     }
@@ -1792,184 +1962,6 @@
       shopContactModal.classList.remove("open");
     });
 
-    openAuthBtn.addEventListener("click", () => {
-      authStatus.textContent = "";
-      authModal.classList.add("open");
-    });
-
-    document.getElementById("close-auth").addEventListener("click", () => {
-      authModal.classList.remove("open");
-    });
-
-    document.getElementById("tab-register").addEventListener("click", () => {
-      document.getElementById("tab-register").classList.add("active");
-      document.getElementById("tab-login").classList.remove("active");
-      registerForm.style.display = "block";
-      otpForm.style.display = "none";
-      loginForm.style.display = "none";
-      authStatus.textContent = "";
-    });
-
-    document.getElementById("tab-login").addEventListener("click", () => {
-      document.getElementById("tab-login").classList.add("active");
-      document.getElementById("tab-register").classList.remove("active");
-      registerForm.style.display = "none";
-      otpForm.style.display = "none";
-      loginForm.style.display = "block";
-      authStatus.textContent = "";
-    });
-
-    registerForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const username = document.getElementById("reg-username").value.trim().toLowerCase();
-      const email = document.getElementById("reg-email").value.trim();
-      const password = document.getElementById("reg-password").value;
-
-      if (!/^[a-z0-9._]{3,20}$/.test(username)) {
-        authStatus.textContent = "Username non valido: usa 3-20 caratteri (lettere, numeri, . o _).";
-        authStatus.className = "status-msg err";
-        return;
-      }
-
-      const btn = document.getElementById("reg-submit-btn");
-      btn.disabled = true;
-      btn.textContent = "Verifica username...";
-
-      const { data: existingUser } = await supabase
-        .from("profili")
-        .select("id")
-        .eq("username", username)
-        .maybeSingle();
-
-      if (existingUser) {
-        btn.disabled = false;
-        btn.textContent = "Invia codice a 6 cifre";
-        authStatus.textContent = "Questo nome utente è già in uso. Scegline un altro.";
-        authStatus.className = "status-msg err";
-        return;
-      }
-
-      btn.textContent = "Invio codice...";
-      const { error: signUpErr } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { username } }
-      });
-
-      if (signUpErr) {
-        btn.disabled = false;
-        btn.textContent = "Invia codice a 6 cifre";
-        authStatus.textContent = `Errore registrazione: ${signUpErr.message}`;
-        authStatus.className = "status-msg err";
-        return;
-      }
-
-      await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
-
-      pendingRegistration = { username, email, password };
-      btn.disabled = false;
-      btn.textContent = "Invia codice a 6 cifre";
-
-      registerForm.style.display = "none";
-      otpForm.style.display = "block";
-      document.getElementById("otp-info-box").innerHTML = `
-        Abbiamo inviato un codice a 6 cifre a <strong>${email}</strong>.<br>
-        Inseriscilo qui sotto per attivare <strong>@${username}</strong>.
-      `;
-      authStatus.textContent = "Controlla la tua email (anche Spam/Promozioni).";
-      authStatus.className = "status-msg ok";
-    });
-
-    document.getElementById("resend-otp-btn").addEventListener("click", async () => {
-      if (!pendingRegistration) return;
-      await supabase.auth.signInWithOtp({
-        email: pendingRegistration.email,
-        options: { shouldCreateUser: false }
-      });
-      authStatus.textContent = "Nuovo codice inviato via email!";
-      authStatus.className = "status-msg ok";
-    });
-
-    otpForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!pendingRegistration) return;
-
-      const token = document.getElementById("otp-code").value.trim();
-      if (token.length !== 6) {
-        authStatus.textContent = "Inserisci tutte le 6 cifre del codice.";
-        authStatus.className = "status-msg err";
-        return;
-      }
-
-      const btn = document.getElementById("otp-submit-btn");
-      btn.disabled = true;
-      btn.textContent = "Verifica in corso...";
-
-      const { data, error } = await supabase.auth.verifyOtp({
-        email: pendingRegistration.email,
-        token,
-        type: "email"
-      });
-
-      if (error || !data?.user) {
-        btn.disabled = false;
-        btn.textContent = "Verifica codice e attiva account";
-        authStatus.textContent = `Codice non valido o scaduto: ${error?.message || ""}`;
-        authStatus.className = "status-msg err";
-        return;
-      }
-
-      await supabase.from("profili").upsert([{
-        id: data.user.id,
-        username: pendingRegistration.username,
-        email: pendingRegistration.email
-      }]);
-
-      btn.disabled = false;
-      btn.textContent = "Verifica codice e attiva account";
-      pendingRegistration = null;
-      otpForm.reset();
-      registerForm.reset();
-
-      await syncAuthState();
-      authStatus.textContent = "Account verificato e attivo!";
-      authStatus.className = "status-msg ok";
-      setTimeout(() => authModal.classList.remove("open"), 900);
-    });
-
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("login-email").value.trim();
-      const password = document.getElementById("login-password").value;
-
-      const btn = document.getElementById("login-submit-btn");
-      btn.disabled = true;
-      btn.textContent = "Accesso...";
-
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      btn.disabled = false;
-      btn.textContent = "Entra";
-
-      if (error) {
-        authStatus.textContent = `Accesso non riuscito: ${error.message}`;
-        authStatus.className = "status-msg err";
-        return;
-      }
-
-      loginForm.reset();
-      await syncAuthState();
-      authStatus.textContent = "Accesso effettuato!";
-      authStatus.className = "status-msg ok";
-      setTimeout(() => authModal.classList.remove("open"), 800);
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", async () => {
-      await supabase.auth.signOut();
-      await syncAuthState();
-      authStatus.textContent = "Disconnesso.";
-      authStatus.className = "status-msg ok";
-    });
-
     function renderDays() {
       daysStrip.innerHTML = "";
       days.forEach((day, idx) => {
@@ -2003,7 +1995,7 @@
         const isFew = freeCount > 0 && freeCount < 5;
 
         const availText = isFull ? "Al completo" : (isFew ? "Ultimi posti" : "");
-        const availClass = isFull ? "avail-full" : (isFew ? "avail-few" : "avail-open");
+        const availClass = isFull ? "avail-full" : "avail-few";
 
         const col = document.createElement("section");
         col.className = "barber-col";
@@ -2091,6 +2083,8 @@
 
     bookingForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!currentUser) return;
+
       const nome = document.getElementById("nome").value.trim();
       const telefono = document.getElementById("telefono").value.replace(/\s+/g, "").trim();
       const servizio = servizioSelect.value;
@@ -2127,7 +2121,7 @@
         data_giorno: pendingBooking.dataGiorno,
         orario: pendingBooking.orario,
         stato: "Nuova",
-        user_id: currentUser ? currentUser.id : null
+        user_id: currentUser.id
       }]);
 
       submitBtn.disabled = false;
@@ -2138,14 +2132,6 @@
         bookingStatus.className = "status-msg err";
         return;
       }
-
-      saveLocalBooking({
-        barbiere: pendingBooking.barbiere,
-        dataGiorno: pendingBooking.dataGiorno,
-        giornoTag: pendingBooking.giornoTag,
-        orario: pendingBooking.orario,
-        servizio
-      });
 
       await loadOccupiedSlots();
       renderBoard();
@@ -2159,11 +2145,12 @@
       setTimeout(() => bookingModal.classList.remove("open"), 1100);
     });
 
-    buildFourMonthsDays();
-    renderDays();
-    await syncAuthState();
-    await loadOccupiedSlots();
-    renderBoard();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      await enterAppForUser(session.user);
+    } else {
+      showAuthGate();
+    }
     scheduleMidnightRefresh();
   </script>
 </body>
