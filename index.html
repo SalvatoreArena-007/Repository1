@@ -71,11 +71,13 @@
       padding-bottom: 132px;
     }
 
-    /* Top Header */
     .topbar {
       background: var(--surface);
       padding: 12px 16px 8px;
       border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 15;
     }
 
     .topbar-row {
@@ -103,12 +105,6 @@
       color: var(--blue);
     }
 
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
     .icon-btn {
       width: 34px;
       height: 34px;
@@ -129,7 +125,6 @@
       color: var(--muted);
     }
 
-    /* Days strip */
     .days-strip {
       display: flex;
       gap: 6px;
@@ -140,7 +135,7 @@
     .days-strip::-webkit-scrollbar { display: none; }
 
     .day-item {
-      flex: 0 0 46px;
+      flex: 0 0 48px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -152,14 +147,15 @@
     }
 
     .day-letter {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       color: var(--muted);
+      text-transform: uppercase;
     }
 
     .day-num {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       display: grid;
       place-items: center;
@@ -176,7 +172,6 @@
       box-shadow: 0 4px 12px rgba(43, 143, 214, 0.35);
     }
 
-    /* Barbers horizontal board */
     .board-wrap {
       flex: 1;
       overflow-x: auto;
@@ -234,13 +229,6 @@
       color: var(--blue);
     }
 
-    .barber-avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
     .avail-label {
       font-size: 11px;
       font-weight: 700;
@@ -292,7 +280,61 @@
       transform: translateY(-1px);
     }
 
-    /* Bottom service bar + nav */
+    .view-panel {
+      display: none;
+      padding: 16px;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .view-panel.active { display: flex; }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .info-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .info-card-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .shop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .shop-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .small-btn {
+      border: none;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #ffffff;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .bottom-dock {
       position: fixed;
       bottom: 0;
@@ -355,7 +397,6 @@
       color: var(--nav-icon);
     }
 
-    /* Modal & Sheet */
     .overlay {
       position: fixed;
       inset: 0;
@@ -480,15 +521,46 @@
           <button class="icon-btn" id="theme-toggle" title="Cambia tema Light/Dark">◐</button>
         </div>
       </div>
-      <div class="greeting">Scegli giorno, barbiere e orario</div>
+      <div class="greeting" id="sub-header-text">Scegli giorno, barbiere e orario</div>
       <div class="days-strip" id="days-strip"></div>
     </header>
 
     <main class="board-wrap" id="board"></main>
 
+    <section class="view-panel" id="shop-view">
+      <div class="info-card">
+        <p class="info-card-title">Cera Opaca Modellante</p>
+        <p class="info-card-sub">Tenuta forte senza ungere, effetto naturale per tutti i giorni.</p>
+        <div class="shop-row">
+          <span class="shop-price">€ 16,00</span>
+          <button class="small-btn" type="button" data-item="Cera Opaca Modellante (€ 16,00)">Richiedi in negozio</button>
+        </div>
+      </div>
+      <div class="info-card">
+        <p class="info-card-title">Olio Barba Artigianale</p>
+        <p class="info-card-sub">Ammorbidisce e profuma la barba riducendo secchezza e prurito.</p>
+        <div class="shop-row">
+          <span class="shop-price">€ 18,00</span>
+          <button class="small-btn" type="button" data-item="Olio Barba Artigianale (€ 18,00)">Richiedi in negozio</button>
+        </div>
+      </div>
+      <div class="info-card">
+        <p class="info-card-title">Shampoo Energizzante</p>
+        <p class="info-card-sub">Detersione delicata quotidiana con estratto di menta ed eucalipto.</p>
+        <div class="shop-row">
+          <span class="shop-price">€ 14,00</span>
+          <button class="small-btn" type="button" data-item="Shampoo Energizzante (€ 14,00)">Richiedi in negozio</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-panel" id="bookings-view">
+      <div id="my-bookings-list"></div>
+    </section>
+
     <div class="bottom-dock">
       <div class="service-pill-wrap">
-        <button class="service-pill" id="service-pill-btn">Taglio e shampoo</button>
+        <button class="service-pill" id="service-pill-btn" type="button">Taglio e shampoo</button>
       </div>
       <nav class="bottom-nav">
         <button class="nav-btn" id="nav-shop" type="button">
@@ -499,15 +571,15 @@
           <span>🏠</span>
           <span>Home</span>
         </button>
-        <button class="nav-btn" id="nav-book" type="button">
+        <button class="nav-btn" id="nav-bookings" type="button">
           <span>📅</span>
-          <span>Prenota</span>
+          <span>Prenotazioni</span>
         </button>
       </nav>
     </div>
   </div>
 
-  <!-- Modale Coda (stile video) -->
+  <!-- Modale Coda (mostrato solo quando mancano posti) -->
   <div class="overlay" id="queue-modal">
     <div class="sheet">
       <h3>Avvisami se si libera un posto</h3>
@@ -560,11 +632,11 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const BARBIERI = [
-      { nome: "Salvatore", foto: "" },
-      { nome: "Andrea", foto: "" },
-      { nome: "Gabriele", foto: "" },
-      { nome: "Antonino", foto: "" },
-      { nome: "Mattia", foto: "" }
+      { nome: "Salvatore" },
+      { nome: "Andrea" },
+      { nome: "Gabriele" },
+      { nome: "Antonino" },
+      { nome: "Mattia" }
     ];
 
     const ORARI = [
@@ -576,34 +648,28 @@
 
     const LETTERE_GIORNO = ["D", "L", "M", "M", "G", "V", "S"];
     const GIORNI_BREVI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+    const MESI_BREVI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
 
-    const days = [];
-    const baseDate = new Date();
-    for (let i = 0; i < 14; i++) {
-      const d = new Date(baseDate);
-      d.setDate(baseDate.getDate() + i);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      days.push({
-        iso: `${yyyy}-${mm}-${dd}`,
-        letter: LETTERE_GIORNO[d.getDay()],
-        num: d.getDate(),
-        tag: `${GIORNI_BREVI[d.getDay()]} ${d.getDate()}`
-      });
-    }
+    const MY_BOOKINGS_KEY = "barbershop_mie_prenotazioni_v1";
 
+    let days = [];
     let selectedDayIndex = 0;
+    let occupiedSet = new Set();
+    let activeTab = "home";
     let pendingBooking = {
       barbiere: "Salvatore",
-      dataGiorno: days[0].iso,
-      giornoTag: days[0].tag,
-      orario: "09:15"
+      dataGiorno: "",
+      giornoTag: "",
+      orario: ""
     };
 
     const daysStrip = document.getElementById("days-strip");
     const board = document.getElementById("board");
+    const shopView = document.getElementById("shop-view");
+    const bookingsView = document.getElementById("bookings-view");
+    const myBookingsList = document.getElementById("my-bookings-list");
     const giornoBadge = document.getElementById("giorno-badge");
+    const subHeaderText = document.getElementById("sub-header-text");
     const queueModal = document.getElementById("queue-modal");
     const queueSubtitle = document.getElementById("queue-subtitle");
     const bookingModal = document.getElementById("booking-modal");
@@ -613,22 +679,151 @@
     const servizioSelect = document.getElementById("servizio");
     const servicePillBtn = document.getElementById("service-pill-btn");
 
+    // Genera finestra mobile di 4 mesi (122 giorni) a partire da oggi
+    function buildFourMonthsDays() {
+      const prevSelectedIso = days[selectedDayIndex]?.iso;
+      const list = [];
+      const now = new Date();
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const end = new Date(start.getFullYear(), start.getMonth() + 4, start.getDate());
+
+      const cursor = new Date(start);
+      while (cursor <= end) {
+        const yyyy = cursor.getFullYear();
+        const mm = String(cursor.getMonth() + 1).padStart(2, "0");
+        const dd = String(cursor.getDate()).padStart(2, "0");
+        list.push({
+          iso: `${yyyy}-${mm}-${dd}`,
+          letter: LETTERE_GIORNO[cursor.getDay()],
+          num: cursor.getDate(),
+          tag: `${GIORNI_BREVI[cursor.getDay()]} ${cursor.getDate()} ${MESI_BREVI[cursor.getMonth()]}`
+        });
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      days = list;
+      const foundIdx = prevSelectedIso ? days.findIndex(d => d.iso === prevSelectedIso) : 0;
+      selectedDayIndex = foundIdx >= 0 ? foundIdx : 0;
+    }
+
+    // Aggiornamento automatico allo scoccare delle 00:00
+    function scheduleMidnightRefresh() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+      const msUntilMidnight = nextMidnight.getTime() - now.getTime();
+      setTimeout(async () => {
+        buildFourMonthsDays();
+        renderDays();
+        await loadOccupiedSlots();
+        renderBoard();
+        scheduleMidnightRefresh();
+      }, msUntilMidnight);
+    }
+
+    // Legge solo gli slot occupati dalla view pubblica (senza dati sensibili)
+    async function loadOccupiedSlots() {
+      const { data, error } = await supabase
+        .from("slot_occupati")
+        .select("barbiere, data_giorno, orario");
+
+      if (error || !Array.isArray(data)) {
+        return;
+      }
+
+      occupiedSet = new Set(
+        data
+          .filter(r => r.barbiere && r.data_giorno && r.orario)
+          .map(r => `${r.barbiere}__${r.data_giorno}__${r.orario}`)
+      );
+    }
+
+    function getMyBookings() {
+      try {
+        const raw = localStorage.getItem(MY_BOOKINGS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMyBooking(entry) {
+      const current = getMyBookings();
+      current.unshift(entry);
+      localStorage.setItem(MY_BOOKINGS_KEY, JSON.stringify(current));
+    }
+
+    function renderMyBookings() {
+      const list = getMyBookings();
+      if (list.length === 0) {
+        myBookingsList.innerHTML = `
+          <div class="info-card">
+            <p class="info-card-title">Nessuna prenotazione attiva</p>
+            <p class="info-card-sub">Qui compariranno solo le prenotazioni effettuate da te con barbiere, giorno e ora.</p>
+          </div>
+        `;
+        return;
+      }
+
+      myBookingsList.innerHTML = list.map(item => `
+        <div class="info-card">
+          <p class="info-card-title">${item.barbiere} · ${item.orario}</p>
+          <p class="info-card-sub">Giorno: <strong>${item.giornoTag}</strong> (${item.dataGiorno})<br>Servizio: ${item.servizio}</p>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("nav-shop").classList.toggle("active", tab === "shop");
+      document.getElementById("nav-home").classList.toggle("active", tab === "home");
+      document.getElementById("nav-bookings").classList.toggle("active", tab === "bookings");
+
+      board.style.display = tab === "home" ? "flex" : "none";
+      shopView.classList.toggle("active", tab === "shop");
+      bookingsView.classList.toggle("active", tab === "bookings");
+
+      if (tab === "home") {
+        subHeaderText.textContent = "Scegli giorno, barbiere e orario";
+      } else if (tab === "shop") {
+        subHeaderText.textContent = "Prodotti professionali disponibili in salone";
+      } else {
+        subHeaderText.textContent = "Le tue prenotazioni personali";
+        renderMyBookings();
+      }
+    }
+
     // Tema Light / Dark
-    const themeToggle = document.getElementById("theme-toggle");
-    themeToggle.addEventListener("click", () => {
+    document.getElementById("theme-toggle").addEventListener("click", () => {
       const html = document.documentElement;
       html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
     });
 
-    // Sincronizza pillola servizio in basso
+    // Pillola servizio in basso
     servicePillBtn.addEventListener("click", () => {
-      const currentIdx = servizioSelect.selectedIndex;
-      servizioSelect.selectedIndex = (currentIdx + 1) % servizioSelect.options.length;
+      const nextIdx = (servizioSelect.selectedIndex + 1) % servizioSelect.options.length;
+      servizioSelect.selectedIndex = nextIdx;
       servicePillBtn.textContent = servizioSelect.value;
     });
 
     servizioSelect.addEventListener("change", () => {
       servicePillBtn.textContent = servizioSelect.value;
+    });
+
+    document.getElementById("nav-shop").addEventListener("click", () => switchTab("shop"));
+    document.getElementById("nav-home").addEventListener("click", () => switchTab("home"));
+    document.getElementById("nav-bookings").addEventListener("click", () => switchTab("bookings"));
+
+    document.querySelectorAll("#shop-view [data-item]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const day = days[selectedDayIndex];
+        openBookingModal({
+          barbiere: BARBIERI[0].nome,
+          dataGiorno: day.iso,
+          giornoTag: day.tag,
+          orario: `Prodotto: ${btn.dataset.item}`
+        });
+      });
     });
 
     function renderDays() {
@@ -640,9 +835,10 @@
           <span class="day-letter">${day.letter}</span>
           <span class="day-num">${day.num}</span>
         `;
-        el.addEventListener("click", () => {
+        el.addEventListener("click", async () => {
           selectedDayIndex = idx;
           renderDays();
+          await loadOccupiedSlots();
           renderBoard();
         });
         daysStrip.appendChild(el);
@@ -654,44 +850,52 @@
       giornoBadge.textContent = currentDay.tag;
       board.innerHTML = "";
 
-      BARBIERI.forEach((b, bIdx) => {
-        const col = document.createElement("section");
-        col.className = "barber-col";
+      BARBIERI.forEach(b => {
+        const availableSlots = ORARI.filter(
+          ora => !occupiedSet.has(`${b.nome}__${currentDay.iso}__${ora}`)
+        );
+        const freeCount = availableSlots.length;
+        const isFull = freeCount === 0;
+        const isFew = freeCount > 0 && freeCount < 5;
 
-        const isFull = (selectedDayIndex + bIdx) % 5 === 1;
-        const isFew = !isFull && (selectedDayIndex + bIdx) % 3 === 0;
         const availText = isFull ? "Al completo" : (isFew ? "Ultimi posti" : "");
         const availClass = isFull ? "avail-full" : (isFew ? "avail-few" : "avail-open");
 
-        const avatarContent = b.foto
-          ? `<img src="${b.foto}" alt="${b.nome}" />`
-          : b.nome.slice(0, 2).toUpperCase();
+        const col = document.createElement("section");
+        col.className = "barber-col";
 
-        const slotsHtml = isFull
-          ? ""
-          : ORARI.map(ora => `<button class="slot-pill" type="button" data-ora="${ora}">${ora}</button>`).join("");
+        const queueBtnHtml = isFull
+          ? `<button class="queue-btn" type="button">Metti in coda</button>`
+          : "";
+
+        const slotsHtml = availableSlots
+          .map(ora => `<button class="slot-pill" type="button" data-ora="${ora}">${ora}</button>`)
+          .join("");
 
         col.innerHTML = `
           <div class="barber-card">
             <div class="barber-date-tag">${currentDay.tag}</div>
             <div class="barber-name">${b.nome}</div>
-            <div class="barber-avatar-wrap">${avatarContent}</div>
+            <div class="barber-avatar-wrap">${b.nome.slice(0, 2).toUpperCase()}</div>
             <div class="avail-label ${availClass}">${availText}</div>
-            <button class="queue-btn" type="button">Metti in coda</button>
+            ${queueBtnHtml}
           </div>
           <div class="slots-list">${slotsHtml}</div>
         `;
 
-        col.querySelector(".queue-btn").addEventListener("click", () => {
-          pendingBooking = {
-            barbiere: b.nome,
-            dataGiorno: currentDay.iso,
-            giornoTag: currentDay.tag,
-            orario: ""
-          };
-          queueSubtitle.textContent = `${b.nome} · ${currentDay.tag}`;
-          queueModal.classList.add("open");
-        });
+        const qBtn = col.querySelector(".queue-btn");
+        if (qBtn) {
+          qBtn.addEventListener("click", () => {
+            pendingBooking = {
+              barbiere: b.nome,
+              dataGiorno: currentDay.iso,
+              giornoTag: currentDay.tag,
+              orario: ""
+            };
+            queueSubtitle.textContent = `${b.nome} · ${currentDay.tag}`;
+            queueModal.classList.add("open");
+          });
+        }
 
         col.querySelectorAll(".slot-pill").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -726,15 +930,6 @@
       bookingModal.classList.remove("open");
     });
 
-    document.getElementById("nav-book").addEventListener("click", () => {
-      openBookingModal({
-        barbiere: BARBIERI[0].nome,
-        dataGiorno: days[selectedDayIndex].iso,
-        giornoTag: days[selectedDayIndex].tag,
-        orario: ORARI[0]
-      });
-    });
-
     function openBookingModal(info) {
       pendingBooking = info;
       bookingStatus.textContent = "";
@@ -763,6 +958,18 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Invio in corso...";
 
+      // Ricontrolla gli slot occupati un attimo prima dell'inserimento
+      await loadOccupiedSlots();
+      const slotKey = `${pendingBooking.barbiere}__${pendingBooking.dataGiorno}__${pendingBooking.orario}`;
+      if (!pendingBooking.orario.startsWith("In coda") && occupiedSet.has(slotKey)) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Conferma prenotazione";
+        bookingStatus.textContent = "Questo orario è appena stato prenotato. Scegline un altro.";
+        bookingStatus.className = "status-msg err";
+        renderBoard();
+        return;
+      }
+
       const oraLocale = new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" });
 
       const { error } = await supabase.from("clienti_lead").insert([{
@@ -785,812 +992,31 @@
         return;
       }
 
-      bookingStatus.textContent = "Prenotazione inviata! Ti contatteremo presto.";
+      saveMyBooking({
+        barbiere: pendingBooking.barbiere,
+        dataGiorno: pendingBooking.dataGiorno,
+        giornoTag: pendingBooking.giornoTag,
+        orario: pendingBooking.orario,
+        servizio
+      });
+
+      await loadOccupiedSlots();
+      renderBoard();
+      if (activeTab === "bookings") {
+        renderMyBookings();
+      }
+
+      bookingStatus.textContent = "Prenotazione inviata! La trovi anche nella tua scheda Prenotazioni.";
       bookingStatus.className = "status-msg ok";
       bookingForm.reset();
       setTimeout(() => bookingModal.classList.remove("open"), 1100);
     });
 
+    buildFourMonthsDays();
     renderDays();
+    await loadOccupiedSlots();
     renderBoard();
+    scheduleMidnightRefresh();
   </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
