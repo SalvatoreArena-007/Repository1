@@ -1812,7 +1812,7 @@
       if (!pendingRegistration) return;
 
       const token = document.getElementById("otp-code").value.trim();
-      if (!/^\d{}$/.test(token)) {
+      if (!/^\d{8}$/.test(token)) {
         authStatus.textContent = "Inserisci un codice numerico valido di 8 cifre.";
         authStatus.className = "status-msg err";
         return;
